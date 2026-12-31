@@ -280,7 +280,8 @@ class Preg
     public static function grep(string $pattern, array $array, int $flags = 0): array
     {
         $result = preg_grep($pattern, $array, $flags);
-        if ($result === false) {
+        // On older PHP versions, preg_grep() can return partial results on execution errors.
+        if ($result === false || preg_last_error() !== PREG_NO_ERROR) {
             throw PcreException::fromFunction('preg_grep', $pattern);
         }
 

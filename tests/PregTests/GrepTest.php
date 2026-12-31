@@ -33,6 +33,14 @@ class GrepTest extends BaseTestCase
         self::assertSame(array(), $result);
     }
 
+    public function testInvalidUtf8ThrowsInsteadOfReturningPartialResults(): void
+    {
+        $this->expectException(\Composer\Pcre\PcreException::class);
+        $this->expectExceptionCode(PREG_BAD_UTF8_ERROR);
+
+        Preg::grep('/^invoice/u', array('invoice-1', "\xFF", 'invoice-2'));
+    }
+
     public function testBadPatternThrowsIfWarningsAreNotThrowing(): void
     {
         $this->expectPcreException($pattern = '{[de]');
